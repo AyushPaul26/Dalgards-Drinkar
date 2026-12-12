@@ -1352,8 +1352,37 @@ body.archive-page .search-suggestion[aria-selected="true"] {
     grid-column: span 1;
   }
 
-  .favorite-filter {
-    align-self: start;
+.favorite-filter {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+}
+
+.favorite-filter .favorite-filter-label {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 0;
+  gap: .45rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+  .favorite-filter .favorite-filter-label:hover {
+    border: none;
+    background: transparent;
+  }
+
+  .favorite-filter-unit {
+    font-size: .9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .favorite-filter-count {
+    margin-left: 0;
   }
 
   #filter-panel .date-range {
@@ -1449,11 +1478,36 @@ body.archive-page .search-suggestion[aria-selected="true"] {
 
   #filter-panel .favorite-filter .favorite-filter-label {
     width: 100%;
+    min-height: 48px;
+    height: auto;
+    padding: .65rem .85rem;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 248, 239, .12);
+    border-radius: 10px;
     background: rgba(0, 0, 0, 0.22);
+    gap: .65rem;
   }
 
   #filter-panel .favorite-filter .favorite-filter-label:hover {
-    background: transparent;
+    border-color: var(--leaf);
+    background: rgba(0, 0, 0, 0.28);
+  }
+
+  #filter-panel .favorite-filter {
+    display: flex;
+    align-items: flex-end;
+    min-height: 48px;
+    padding-top: 0;
+  }
+
+  #filter-panel .favorite-filter-unit {
+    font-size: 1.05rem;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  #filter-panel .favorite-filter-count {
+    margin-left: auto;
   }
 
   #filter-panel input[type="date"] {
