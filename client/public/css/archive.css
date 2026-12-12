@@ -988,7 +988,7 @@ body.archive-page .search-suggestion[aria-selected="true"] {
 
 .favorite-filter-unit {
   margin: 0;
-  font-size: .9rem;
+  font-size: 1.05rem;
   font-weight: 600;
   text-transform: none;
 }
@@ -1376,7 +1376,7 @@ body.archive-page .search-suggestion[aria-selected="true"] {
   }
 
   .favorite-filter-unit {
-    font-size: .9rem;
+    font-size: 1.05rem;
     font-weight: 600;
     white-space: nowrap;
   }
