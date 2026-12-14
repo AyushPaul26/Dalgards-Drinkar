@@ -182,9 +182,6 @@ export function createFilters(themes, onChange, videos = [], onAnalytics = null,
         ["date-from", "date-to"].forEach((id) => {
             document.getElementById(id).value = "";
         });
-        document.getElementById("filter-panel").classList.remove("open");
-        document.getElementById("filter-toggle-text").textContent = "Visa filter";
-        document.getElementById("filter-toggle").classList.remove("active");
         closeSpiritPicker();
         notifyChange();
     }

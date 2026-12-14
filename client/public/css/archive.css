@@ -1787,27 +1787,22 @@ body.archive-page .search-suggestion[aria-selected="true"] {
 
 
 .active-filter-clear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.55rem 1rem;
-  border: 1.5px solid var(--leaf);
-  border-radius: 14px;
-  background: var(--leaf);
-  color: var(--surface);
-  font: inherit;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.4;
+background: transparent;
+  border: none;
+  color: rgba(255, 248, 239, 0.72);
+  padding: 0.4rem 0.6rem;
+  min-height: 40px;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 248, 239, 0.3);
   cursor: pointer;
-  transition: background 0.15s ease,border-color 0.15s ease;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .active-filter-clear:hover {
-  background: #5b6547;
-  border-color: #5b6547;
+color: #fff8ef;
+  text-decoration-color: #f7e29c;
 }
 
 .active-filters button:focus-visible {
