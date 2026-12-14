@@ -208,12 +208,12 @@ export function triggerAlcoholFreeEasterEgg({ onPourStrong, onReset } = {}) {
             <div class="af-egg-badge" aria-hidden="true">404: 0.0% </div>
             <h2 id="af-egg-title">Systemfel!</h2>
             <p class="af-egg-text">
-                Du sökte efter <strong>"alkoholfritt"</strong>.<br>
+                Du sökte efter <strong>"alkoholfri"</strong>.<br>
                 Urkällan tappade precis balansen.
             </p>
             <div class="af-egg-actions">
                 <button type="button" class="btn btn-primary" data-pour>
-                    Förlåt, ge mig någon spännande! 
+                    Förlåt, ge mig något spännande! 
                 </button>
                 <button type="button" class="btn btn-secondary" data-sober>
                     Tillbaka
@@ -247,7 +247,7 @@ export function triggerAlcoholFreeEasterEgg({ onPourStrong, onReset } = {}) {
 }
 
 export function checkAlcoholFreeSearch(searchTerm, handlers) {
-    const isMatch = /\balkoholfritt\b/.test(searchTerm);
+    const isMatch = /\balkoholfri\b/.test(searchTerm);
     if (!isMatch) {
         lastTriggeredQuery = "";
         return false;
