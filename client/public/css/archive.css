@@ -1173,13 +1173,33 @@ body.archive-page .search-suggestion[aria-selected="true"] {
     border-radius: 12px;
   }
 
-  .filter-picker-slot #theme-chip-list {
+.filter-picker-slot #theme-chip-list {
     display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
     gap: .5rem;
+    padding: .75rem;
+    box-sizing: border-box;
     max-height: min(42dvh, 255px);
-    overflow: visible;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .filter-picker-slot #theme-chip-list .theme-chip {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;          
+    padding: .65rem .65rem;    
+    border-radius: 7px;        
+    justify-content: flex-start;
+    text-align: left;
+    font-size: .78rem;
+    letter-spacing: .04em;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .filter-picker-slot #theme-chip-list,
