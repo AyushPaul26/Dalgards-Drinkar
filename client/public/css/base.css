@@ -273,8 +273,9 @@ header h1:hover {
 }
 
 .intro-welcome {
-  max-width: 635px; 
+  max-width: 635px;
   margin-inline: auto;
+  text-wrap: pretty;
 }
 
 .hero-actions {
@@ -289,6 +290,7 @@ header h1:hover {
   margin: 0 0 1.2rem;
   letter-spacing: -0.01em;
   color: var(--text-on-bg);
+  text-wrap: balance;
 }
 
 .hero-title em {
