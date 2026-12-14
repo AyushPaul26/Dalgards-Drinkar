@@ -744,8 +744,8 @@ body.drink-page-active .site-footer {
   html.drink-page-loading body::before {
     display: block;
     background-position: 65% center;
+    transform: translateY(-10vh) scale(1.28);
   }
-
   .drink-detail,
   .drink-detail * {
     box-sizing: border-box;
