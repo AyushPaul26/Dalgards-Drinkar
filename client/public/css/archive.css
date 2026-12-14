@@ -1722,9 +1722,12 @@ body.archive-page .search-suggestion[aria-selected="true"] {
   max-width: 1100px;
   margin: 1rem auto 0;
   padding: 0 1.5rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "label clear"
+    "chips chips";
   align-items: center;
-  flex-wrap: wrap;
   gap: 0.6rem 0.8rem;
 }
 
@@ -1733,13 +1736,37 @@ body.archive-page .search-suggestion[aria-selected="true"] {
 }
 
 .active-filters-label {
+  grid-area: label;
   color: var(--text-on-bg);
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: 0.03em;
 }
 
+.active-filter-clear {
+  grid-area: clear;
+  justify-self: end;
+  background: transparent;
+  border: none;
+  color: rgba(255, 248, 239, 0.72);
+  padding: 0.25rem 0;
+  min-height: 36px;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 248, 239, 0.3);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.active-filter-clear:hover {
+  color: #fff8ef;
+  text-decoration-color: #f7e29c;
+}
+
 .active-filter-list {
+  grid-area: chips;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
