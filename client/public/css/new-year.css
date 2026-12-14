@@ -419,3 +419,37 @@ body.new-year-theme .ny-favorites-btn.active {
     animation: none;
   }
 }
+
+
+.favorite-filter-count{
+  background: linear-gradient(135deg, #c9a24b, #9e7828);
+  border-color: rgba(255, 244, 214, 0.35);
+  color: #1b1108;
+}
+
+.card-favorite.is-favorite {
+  background: linear-gradient(135deg, #c9a24b, #9e7828);
+  border-color: rgba(255, 244, 214, 0.35);
+  color: #1b1108;
+}
+.card-favorite.is-favorite svg {
+  fill: white;
+  stroke: #ffffff;
+}
+
+#filter-panel .theme-picker-toggle:hover,
+#filter-panel .theme-picker-toggle:focus,
+#filter-panel .theme-picker-toggle:focus-visible,
+#filter-panel .theme-picker-toggle[aria-expanded="true"] {
+  border-color: #f7e29c;
+  outline: none;
+  box-shadow: 0 0 0 1px #f7e29c;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--surface);
+}
+
+#filter-panel .taste-filter-option.active{
+  background: linear-gradient(135deg, #c9a24b, #9e7828);
+  border-color: rgba(255, 244, 214, 0.35);
+  color: #1b1108;
+}
