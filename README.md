@@ -54,18 +54,22 @@ dalgardsdrinkar/
 ### Running Locally
 
 * **Frontend:** Serve `client/public/` with a static server (e.g., `npx serve client/public` or VS Code Live Server).
-* **Backend API:** Run the Cloudflare Worker locally against `dev` D1/R2 bindings:
-  ```bash
-  cd api && npm run dev
-  ```
+* **Backend API:** Run the Cloudflare Worker locally against `dev` D1/R2 bindings:  
+```bash
+ cd api && npm run dev
+ ```
 
 ### Running Tests
+
 ```bash
-#Backend API tests
+# Backend API tests
 cd api && npm test
 
-# Frontend logic & Playwright browser tests
+# Frontend logic unit tests
 cd client && npm test
+
+# Frontend Playwright browser tests (desktop & mobile)
+cd client && npm run test:e2e
 ```
 
 ## CI & Automation
