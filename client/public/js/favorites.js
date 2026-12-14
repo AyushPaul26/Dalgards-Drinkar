@@ -19,7 +19,6 @@ function readFavorites(value = null) {
 }
 
 let favoriteIds = readFavorites();
-console.log("Loaded favorite drink IDs:", [...favoriteIds]);
 function notify() {
     listeners.forEach((listener) => listener());
 }

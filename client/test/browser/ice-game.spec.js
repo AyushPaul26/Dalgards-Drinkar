@@ -35,6 +35,6 @@ test('spel query opens game directly and water search hides trigger', async ({ p
   await page.goto('/?spel=1');
   await expect(page.getByRole('dialog', { name: 'Fånga Isbitarna' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.locator('#search').fill('vatten');
+  await page.locator('#search').fill('alkoholfritt');
   await expect(page.locator('.empty-game-trigger')).toBeHidden();
 });
