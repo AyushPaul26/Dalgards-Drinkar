@@ -137,8 +137,17 @@ function render() {
     empty.style.display = filtered.length ? "none" : "block";
     const gameTrigger = empty.querySelector(".empty-game-trigger");
     const searchTerm = filters.getState().search.trim().toLowerCase();
-    const waterEasterEgg = /\b(?:water|vatten)\b/.test(searchTerm);
-    gameTrigger.hidden = filtered.length !== 0 || waterEasterEgg || filters.getState().favoritesOnly;
+    const alcoholFreeEasterEgg = !filtered.length && checkAlcoholFreeSearch(searchTerm, {
+        onPourStrong: () => {
+            document.getElementById("empty-reset").click();
+            const randomDrink = allVideos[Math.floor(Math.random() * allVideos.length)];
+            if (randomDrink) drinkNavigation.open(randomDrink);
+        },
+        onReset: () => {
+            document.getElementById("empty-reset").click();
+        },
+    });
+    gameTrigger.hidden = filtered.length !== 0 || alcoholFreeEasterEgg || filters.getState().favoritesOnly;
     if (!gameTrigger.dataset.bound) {
         gameTrigger.dataset.bound = "true";
         gameTrigger.addEventListener("click", () => openIceGame());
@@ -150,7 +159,8 @@ function render() {
             : "Du har inte sparat några favoriter än.";
         document.getElementById("empty-reset").textContent = hasFavorites
             ? "Rensa sökning och filter" : "Visa alla drinkar";
-    } else {
+    } 
+    else {
         document.getElementById("empty-title").textContent = "Inga drinkar hittades!";
         document.getElementById("empty-reset").textContent = "Rensa filter";
     }
@@ -184,3 +194,67 @@ document.getElementById("load-retry").addEventListener("click", () => {
 init();
 initNewYearTheme();
 if (new URLSearchParams(window.location.search).get("spel") === "1") openIceGame();
+
+let lastTriggeredQuery = "";
+
+export function triggerAlcoholFreeEasterEgg({ onPourStrong, onReset } = {}) {
+    if (document.querySelector(".af-egg-backdrop")) return;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "af-egg-backdrop";
+    backdrop.setAttribute("role", "presentation");
+    backdrop.innerHTML = `
+        <section class="af-egg-card" role="dialog" aria-modal="true" aria-labelledby="af-egg-title">
+            <div class="af-egg-badge" aria-hidden="true">404: 0.0% </div>
+            <h2 id="af-egg-title">Systemfel!</h2>
+            <p class="af-egg-text">
+                Du sökte efter <strong>"alkoholfritt"</strong>.<br>
+                Urkällan tappade precis balansen.
+            </p>
+            <div class="af-egg-actions">
+                <button type="button" class="btn btn-primary" data-pour>
+                    Förlåt, ge mig någon spännande! 
+                </button>
+                <button type="button" class="btn btn-secondary" data-sober>
+                    Tillbaka
+                </button>
+            </div>
+        </section>
+    `;
+    document.body.append(backdrop);
+
+    function close(callback) {
+        window.removeEventListener("keydown", onKeyDown);
+        backdrop.remove();
+        callback?.();
+    }
+
+    function onKeyDown(event) {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            close(onReset);
+        }
+    }
+
+    backdrop.querySelector("[data-pour]").addEventListener("click", () => close(onPourStrong));
+    backdrop.querySelector("[data-sober]").addEventListener("click", () => close(onReset));
+    backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) close(onReset);
+    });
+    window.addEventListener("keydown", onKeyDown);
+
+    backdrop.querySelector("[data-pour]").focus();
+}
+
+export function checkAlcoholFreeSearch(searchTerm, handlers) {
+    const isMatch = /\balkoholfritt\b/.test(searchTerm);
+    if (!isMatch) {
+        lastTriggeredQuery = "";
+        return false;
+    }
+    if (lastTriggeredQuery !== searchTerm) {
+        lastTriggeredQuery = searchTerm;
+        triggerAlcoholFreeEasterEgg(handlers);
+    }
+    return true;
+}
