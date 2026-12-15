@@ -245,12 +245,21 @@ body.archive-page .search-suggestion[aria-selected="true"] {
   max-width: 62ch;
   margin: 0.65rem 0 0;
   color: rgba(245, 235, 224, 0.85);
-  font: 400 1rem/1.6 "Archivo", sans-serif;
+  font: 400 1rem/1.65 "Archivo", sans-serif;
 }
 
 @media (max-width: 600px) {
-  .theme-spotlight { margin: 1rem 1rem 0; align-items: flex-start; flex-direction: column; gap: 0.9rem; }
-  .theme-spotlight-description { font-size: 0.94rem; }
+  .theme-spotlight { margin: 1rem 1rem 0; 
+    align-items: flex-start; 
+    flex-direction: column; 
+    gap: 0.9rem; 
+    padding: 1.25rem 1.35rem;
+    border-radius: 16px;
+  }
+  .theme-spotlight-description { 
+    font-size: 0.925rem;
+    line-height: 1.6;
+  }
 }
 
 .menu .count {
