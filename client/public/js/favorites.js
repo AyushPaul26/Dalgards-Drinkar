@@ -6,7 +6,9 @@ const ANALYTICS_API_BASE = typeof window === "undefined"
     ? ""
     : window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
         ? "http://localhost:8787"
-        : "https://dalgardsdrinkar-api.dalgard-erik.workers.dev";
+        : window.location.hostname === "dalgardsdrinkar-dev.dalgard-erik.workers.dev"
+            ? "https://dalgardsdrinkar-api-dev.dalgard-erik.workers.dev"
+            : "https://dalgardsdrinkar-api.dalgard-erik.workers.dev";
 
 function readFavorites(value = null) {
     try {
