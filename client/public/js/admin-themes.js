@@ -234,7 +234,7 @@ export function createThemeEditor(getKey, getDrinks, onChange, showToast) {
     description.rows = 3;
     description.maxLength = 500;
     description.value = savedDraft?.description ?? theme.description ?? "";
-    description.placeholder = "Kort beskrivning av temaserien...";
+    description.placeholder = "Beskrivning...";
     description.setAttribute("aria-label", `Beskrivning av temat ${theme.name}`);
     const descriptionField = document.createElement("label");
     descriptionField.className = "admin-theme-description-field";
