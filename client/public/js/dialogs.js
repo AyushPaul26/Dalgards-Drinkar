@@ -122,7 +122,7 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         return [...document.querySelectorAll("#grid .card[data-drink-id]")]
             .find((card) => drinkId != null && card.dataset.drinkId === String(drinkId));
     }
-    function runViewTransition(updateDomFn, { closing = false } = {}) {
+    function runViewTransition(updateDomFn, { closing = false, onFinished } = {}) {
         const gen = ++transitionGeneration;
         if (viewTransitionRunning) {
             activeTransition?.skipTransition?.();
@@ -130,12 +130,14 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
             viewTransitionRunning = false;
             clearTransitionNames();
             updateDomFn();
+            onFinished?.();
             return;
         }
         const closingDrinkId = currentDrink?.id != null ? String(currentDrink.id) : null;
         const api = document.startViewTransition;
         if (typeof api !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             updateDomFn();
+            onFinished?.();
             return;
         }
         if (closing) {
@@ -189,6 +191,7 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
             viewTransitionRunning = false;
             clearTransitionNames();
             updateDomFn();
+            onFinished?.();
             return;
         }
         Promise.resolve(transition?.finished).catch(() => {}).finally(() => {
@@ -196,6 +199,7 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
                 clearTransitionNames();
                 activeTransition = null;
                 viewTransitionRunning = false;
+                onFinished?.();
             }
         });
     }
@@ -337,7 +341,8 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
             document.body.style.overflow = "hidden";
         }
         setFullscreenVisible();
-        video.src = v.url ? mediaUrl(v.url) : "";
+        video.pause();
+        video.removeAttribute("src");
         video.poster = v.photo ? mediaUrl(v.photo) : "";
         document.getElementById("modal-drink").textContent =
             v.drink;
@@ -358,7 +363,8 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         preparePortionCounters(v);
         renderCurrentRecipe();
         renderSpiritLinks(v, drinks, (spirit) => {
-            closeModal();
+            closeModal({ updateHistory: false });
+            onClose();
             onSpiritSelect(spirit);
         }, onDrinkSelect, mediaUrl, excludedRecommendationIds);
         if (pageMode) {
@@ -374,7 +380,14 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         }
         };
         currentDrink = v;
-        runViewTransition(openDom);
+        const openedDrinkId = String(v.id);
+        runViewTransition(openDom, {
+            onFinished: () => {
+                if (String(currentDrink?.id) !== openedDrinkId) return;
+                if (v.url) video.src = mediaUrl(v.url);
+                else video.removeAttribute("src");
+            },
+        });
     }
     function closeModal({ updateHistory = true } = {}) {
         const dialog = pageMode ? null : document.getElementById("modal-backdrop");
@@ -397,9 +410,8 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
             document.body.style.overflow = previousBodyOverflow;
         }
         if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
-        };
- 
         if (updateHistory) onClose();
+        };
         runViewTransition(closeDom, { closing: true });
     }
     document
@@ -425,7 +437,8 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         .getElementById("modal-theme")
         .addEventListener("click", () => {
         const theme = document.getElementById("modal-theme").textContent.trim();
-        closeModal();
+        closeModal({ updateHistory: false });
+        onClose();
         onThemeSelect(theme);
     });
     return { open: openModal, close: closeModal };
