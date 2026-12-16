@@ -40,6 +40,10 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
     let activeTransition = null;
     let transitionGeneration = 0;
     let transitionCard = null;
+    let mediaPreview = null;
+    let mediaPlayButton = null;
+    let mediaRevealTimer = null;
+    let mediaReadyHandler = null;
     let christmasAudio = null;
     let christmasAudioRequest = 0;
     const christmasAudioButton = document.getElementById("christmas-audio-toggle");
@@ -108,6 +112,118 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
     const favoriteButton = document.getElementById("modal-favorite");
     const detailPage = pageMode ? document.getElementById("drink-page") : null;
     const originalDocumentTitle = document.title;
+    function getMediaHost() {
+        return pageMode
+            ? detailPage?.querySelector(".detail-media")
+            : document.querySelector("#modal-backdrop .detail-media, #modal-backdrop .modal-media");
+    }
+    function clearMediaPreview() {
+        if (mediaRevealTimer !== null) clearTimeout(mediaRevealTimer);
+        mediaRevealTimer = null;
+        if (mediaReadyHandler) {
+            video.removeEventListener("loadedmetadata", mediaReadyHandler);
+            video.removeEventListener("loadeddata", mediaReadyHandler);
+        }
+        mediaReadyHandler = null;
+        mediaPreview?.remove();
+        mediaPreview = null;
+        if (mediaPlayButton) {
+            mediaPlayButton.style.display = "none";
+            mediaPlayButton.hidden = true;
+        }
+    }
+    function resetVideoPlayback() {
+        video.pause();
+        video.controls = false;
+        try { video.currentTime = 0; } catch {}
+    }
+    function showMediaPreview(photoUrl) {
+        clearMediaPreview();
+        const host = getMediaHost();
+        if (!host) return;
+        if (photoUrl) {
+            mediaPreview = document.createElement("img");
+            mediaPreview.className = "detail-media-preview";
+            mediaPreview.alt = "";
+            mediaPreview.decoding = "sync";
+            mediaPreview.fetchPriority = "high";
+            Object.assign(mediaPreview.style, {
+                position: "absolute",
+                inset: "0",
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                pointerEvents: "none",
+            });
+            mediaPreview.src = photoUrl;
+        }
+        const fullscreenButton = host.querySelector(".detail-fullscreen");
+        if (mediaPreview) {
+            if (fullscreenButton) host.insertBefore(mediaPreview, fullscreenButton);
+            else host.append(mediaPreview);
+        }
+        if (!mediaPlayButton) {
+            mediaPlayButton = document.createElement("button");
+            mediaPlayButton.type = "button";
+            mediaPlayButton.className = "detail-media-play";
+            mediaPlayButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+            Object.assign(mediaPlayButton.style, {
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+                zIndex: "3",
+                display: "grid",
+                placeItems: "center",
+                width: "64px",
+                height: "64px",
+                padding: "0",
+                border: "1px solid rgba(255,255,255,.7)",
+                borderRadius: "50%",
+                background: "rgba(20,20,20,.62)",
+                color: "white",
+                cursor: "pointer",
+            });
+            mediaPlayButton.addEventListener("click", () => {
+                mediaPlayButton.style.display = "none";
+                mediaPlayButton.hidden = true;
+                video.controls = true;
+                video.hidden = false;
+                video.play().catch(() => {});
+            });
+        }
+        mediaPlayButton.setAttribute("aria-label", `Spela ${currentDrink?.drink || "drinkvideon"}`);
+        mediaPlayButton.style.display = "grid";
+        mediaPlayButton.hidden = false;
+        if (fullscreenButton) host.insertBefore(mediaPlayButton, fullscreenButton);
+        else host.append(mediaPlayButton);
+    }
+    function revealVideoWhenReady(drinkId) {
+        const reveal = () => {
+            if (String(currentDrink?.id) !== String(drinkId) || !video.hasAttribute("src")) return;
+            if (mediaRevealTimer !== null) clearTimeout(mediaRevealTimer);
+            mediaRevealTimer = null;
+            if (mediaReadyHandler) {
+                video.removeEventListener("loadedmetadata", mediaReadyHandler);
+                video.removeEventListener("loadeddata", mediaReadyHandler);
+                mediaReadyHandler = null;
+            }
+            video.hidden = false;
+            mediaPreview?.remove();
+            mediaPreview = null;
+        };
+        mediaReadyHandler = reveal;
+        video.addEventListener("loadedmetadata", reveal);
+        video.addEventListener("loadeddata", reveal);
+        mediaRevealTimer = setTimeout(reveal, 1200);
+    }
+    video.addEventListener("play", () => {
+        video.controls = true;
+        if (mediaPlayButton) {
+            mediaPlayButton.style.display = "none";
+            mediaPlayButton.hidden = true;
+        }
+    });
     function clearInlineTransitionNames() {
         document.querySelectorAll('[style*="view-transition-name"]').forEach((element) => {
             element.style.removeProperty("view-transition-name");
@@ -341,9 +457,11 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
             document.body.style.overflow = "hidden";
         }
         setFullscreenVisible();
-        video.pause();
+        resetVideoPlayback();
         video.removeAttribute("src");
+        video.hidden = true;
         video.poster = v.photo ? mediaUrl(v.photo) : "";
+        showMediaPreview(video.poster);
         document.getElementById("modal-drink").textContent =
             v.drink;
         const modalTheme = document.getElementById("modal-theme");
@@ -384,8 +502,10 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         runViewTransition(openDom, {
             onFinished: () => {
                 if (String(currentDrink?.id) !== openedDrinkId) return;
-                if (v.url) video.src = mediaUrl(v.url);
-                else video.removeAttribute("src");
+                if (v.url) {
+                    revealVideoWhenReady(openedDrinkId);
+                    video.src = mediaUrl(v.url);
+                }
             },
         });
     }
@@ -394,8 +514,12 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         if (pageMode ? detailPage.hidden : !dialog.open) return;
         const closeDom = () => {
         stopChristmasAudio();
-        video.pause();
-        video.src = "";
+        clearMediaPreview();
+        if (mediaPlayButton) mediaPlayButton.hidden = true;
+        resetVideoPlayback();
+        video.removeAttribute("src");
+        video.load();
+        video.hidden = true;
         setFullscreenVisible(false);
         currentDrink = null;
         if (pageMode) {
