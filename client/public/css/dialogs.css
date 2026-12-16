@@ -129,6 +129,24 @@ html.vt-closing::view-transition-group(drink-card-media) {
   animation-duration: 220ms;
 }
 
+html.vt-closing::view-transition-group(drink-card-shell) {
+  overflow: visible;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  z-index: 1201;
+}
+
+html.vt-closing::view-transition-old(drink-card-shell),
+html.vt-closing::view-transition-new(drink-card-shell) {
+  border-radius: 10px;
+}
+
+html.vt-closing::view-transition-group(drink-card-media) {
+  border-radius: 9px;
+  z-index: 1200;
+}
+
 /* Clip the morphing shell to rounded corners and prevent translucent halo bleed */
 ::view-transition-group(drink-card-shell) {
   overflow: hidden;
