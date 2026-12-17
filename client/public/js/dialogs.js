@@ -36,6 +36,7 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
     let modalTrigger = null;
     let previousBodyOverflow = "";
     let currentDrink = null;
+    let savedGridScrollY = 0;
     let viewTransitionRunning = false;
     let activeTransition = null;
     let transitionGeneration = 0;
@@ -447,6 +448,7 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         const dialog = pageMode ? null : document.getElementById("modal-backdrop");
         if (pageMode) {
             if (detailPage.hidden) modalTrigger = document.activeElement;
+            savedGridScrollY = window.scrollY;
             detailPage.hidden = false;
             document.body.classList.add("drink-page-active");
             document.title = `${v.drink} – Urkällan`;
@@ -537,6 +539,7 @@ async function closeModal({ updateHistory = true } = {}) {
         if (pageMode) {
             detailPage.hidden = true;
             document.body.classList.remove("drink-page-active");
+            window.scrollTo({ top: savedGridScrollY, behavior: "instant" });
             document.title = originalDocumentTitle;
         } else {
             document
@@ -545,8 +548,6 @@ async function closeModal({ updateHistory = true } = {}) {
             dialog.close();
             document.body.style.overflow = previousBodyOverflow;
         }
-        if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
-        if (updateHistory) onClose();
     };
 
     runViewTransition(closeDom, {
@@ -557,6 +558,8 @@ async function closeModal({ updateHistory = true } = {}) {
             video.removeAttribute("src");
             video.load();
             video.hidden = true;
+            if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
+            if (updateHistory) onClose();
         },
     });
 }
