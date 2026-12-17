@@ -125,8 +125,8 @@
 }
 
 html.vt-closing::view-transition-group(drink-card-media) {
-  animation-duration: 220ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
   border-radius: 10px;
   overflow: hidden;
   z-index: 1201;

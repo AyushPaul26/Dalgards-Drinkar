@@ -525,22 +525,13 @@ async function closeModal({ updateHistory = true } = {}) {
         } catch {
             // Closing should continue if this browser cannot decode the poster.
         }
-        // Wait for WebKit to composite the decoded bitmap before snapshotting
-        await new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve))
-        );
     }
 
     if (pageMode ? detailPage.hidden : !dialog.open) return;
 
     const closeDom = () => {
         stopChristmasAudio();
-        clearMediaPreview();
         if (mediaPlayButton) mediaPlayButton.hidden = true;
-        resetVideoPlayback();
-        video.removeAttribute("src");
-        video.load();
-        video.hidden = true;
         setFullscreenVisible(false);
         currentDrink = null;
         if (pageMode) {
@@ -558,7 +549,16 @@ async function closeModal({ updateHistory = true } = {}) {
         if (updateHistory) onClose();
     };
 
-    runViewTransition(closeDom, { closing: true });
+    runViewTransition(closeDom, {
+        closing: true,
+        onFinished: () => {
+            clearMediaPreview();
+            resetVideoPlayback();
+            video.removeAttribute("src");
+            video.load();
+            video.hidden = true;
+        },
+    });
 }
     document
         .getElementById("modal-close")
