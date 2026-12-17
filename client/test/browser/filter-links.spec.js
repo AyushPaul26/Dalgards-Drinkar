@@ -94,3 +94,29 @@ test("a related theme link applies after returning from the drink page", async (
     await expect(page.locator("#active-filter-list")).toContainText("Sommar");
     await expect(page.locator("#grid .card")).toHaveCount(2);
 });
+
+test("a related drink keeps its poster until its video actually plays", async ({ page }) => {
+    const related = { ...drinks[2], photo: "related-poster.svg", url: "related-video.mp4" };
+    await page.route("http://localhost:8787/drinks", (route) =>
+        route.fulfill({ json: [{ ...drinks[0], photo: "original-poster.svg" }, drinks[1], related] }),
+    );
+    await page.route(/\/[^/]+-poster\.svg$/, (route) => route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>',
+    }));
+    await page.goto("/?drink=1");
+    await page.locator(".dev-banner-close").click();
+    await page.locator(".recipe-recommendations").getByRole("button", { name: "Visa Gin och vodka" }).click();
+
+    const video = page.locator("#modal-video");
+    const poster = page.locator(".detail-media-preview");
+    await expect(page.locator("#modal-drink")).toHaveText("Gin och vodka");
+    await expect(video).toHaveAttribute("src", /related-video\.mp4$/);
+    await video.dispatchEvent("loadedmetadata");
+    await expect(poster).toHaveAttribute("src", /related-poster\.svg$/);
+    await expect(poster).toBeVisible();
+    await expect(page.getByRole("button", { name: "Spela Gin och vodka" })).toBeVisible();
+
+    await video.dispatchEvent("playing");
+    await expect(poster).toHaveCount(0);
+});

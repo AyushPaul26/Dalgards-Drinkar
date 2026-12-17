@@ -210,14 +210,17 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
                 mediaReadyHandler = null;
             }
             video.hidden = false;
-            mediaPreview?.remove();
-            mediaPreview = null;
         };
         mediaReadyHandler = reveal;
         video.addEventListener("loadedmetadata", reveal);
         video.addEventListener("loadeddata", reveal);
         mediaRevealTimer = setTimeout(reveal, 1200);
     }
+    video.addEventListener("playing", () => {
+        // Loaded metadata (or the reveal timeout) does not mean a frame is visible.
+        mediaPreview?.remove();
+        mediaPreview = null;
+    });
     video.addEventListener("play", () => {
         video.controls = true;
         if (mediaPlayButton) {
