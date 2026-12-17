@@ -260,13 +260,9 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
         }
         if (closing) {
             clearInlineTransitionNames();
-            const shell = pageMode
-                ? (detailPage?.querySelector(".detail-panel") || detailPage)
-                : document.querySelector("#modal-backdrop .modal");
             const hero = pageMode
                 ? (detailPage?.querySelector(".detail-media img") || detailPage?.querySelector(".detail-media"))
                 : (document.querySelector("#modal-backdrop .modal-media img") || document.querySelector("#modal-backdrop .modal-media"));
-            if (shell) shell.style.viewTransitionName = "drink-card-shell";
             if (hero) hero.style.viewTransitionName = "drink-card-media";
         }
         viewTransitionRunning = true;
@@ -290,7 +286,6 @@ function createDrinkView(onThemeSelect, onClose, onSpiritSelect, mediaUrl, pageM
                 if (closing) {
                     const target = findSourceCard(closingDrinkId);
                     if (target?.isConnected && target.getClientRects().length) {
-                        target.style.viewTransitionName = "drink-card-shell";
                         const media = target.querySelector(".card-media img") || target.querySelector(".card-media");
                         if (media) media.style.viewTransitionName = "drink-card-media";
                     }
