@@ -126,11 +126,11 @@
 
 html.vt-closing::view-transition-group(drink-card-shell),
 html.vt-closing::view-transition-group(drink-card-media) {
-  animation-duration: 220ms;
+  animation-duration: 200ms; 
 }
 
 html.vt-closing::view-transition-group(drink-card-shell) {
-  overflow: visible;
+  overflow: hidden; 
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -168,6 +168,14 @@ html.vt-closing::view-transition-group(drink-card-media) {
   animation: vt-shell-in 180ms ease both;
 }
 
+html.vt-closing::view-transition-old(drink-card-shell) {
+  animation: vt-shell-out 80ms ease-out forwards;
+}
+
+html.vt-closing::view-transition-new(drink-card-shell) {
+  animation: vt-shell-in 120ms ease-out both;
+}
+
 ::view-transition-group(drink-card-media) {
   overflow: hidden;
   border-radius: 14px;
@@ -201,7 +209,7 @@ html.vt-closing::view-transition-new(root) {
 }
 
 html.vt-closing::view-transition-old(root) {
-  animation: vt-root-fade-out 180ms ease forwards;
+  animation: vt-root-fade-out 100ms ease forwards;
   z-index: 1;
 }
 
